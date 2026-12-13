@@ -1206,7 +1206,45 @@ const FIG = {
     B: { hx: 34, hy: 46, t: -80, a1: 50, f1: 65, l1: 100, s1: 100, l2: 55, s2: 96 },
     props: '<path d="M8,95V88H28V81H48V74H68V95Z"/><line x1="48" y1="42" x2="80" y2="42"/><line x1="78" y1="42" x2="78" y2="95"/>', att: ['handle'], period: 1500,
   },
+  // ── 2026-12-13: 직접 추가한 운동용 ──
+  '덤벨 풀오버': {
+    A: { hx: 68, hy: 70, t: 180, a1: 165, f1: 165, l1: 15, s1: 90 },
+    B: { hx: 68, hy: 70, t: 180, a1: -90, f1: -90, l1: 15, s1: 90 },
+    props: FLOOR + '<rect x="24" y="74" width="50" height="5" rx="2.5"/><line x1="30" y1="79" x2="30" y2="95"/><line x1="68" y1="79" x2="68" y2="95"/>', att: ['db1'],
+  },
+  '런지': {
+    A: { hx: 50, hy: 52, t: -90, a1: 92, f1: 90, l1: 90, s1: 90, l2: 90, s2: 90 },
+    B: { hx: 46, hy: 70, t: -90, a1: 92, f1: 90, l1: 15, s1: 95, l2: 120, s2: 160 },
+    props: FLOOR,
+  },
+  '크런치': {
+    A: { hx: 50, hy: 88, t: 180, a1: 0, f1: 0, l1: -50, s1: 70 },
+    B: { hx: 50, hy: 88, t: -150, a1: 15, f1: 15, l1: -50, s1: 70 },
+    props: FLOOR + '<rect x="4" y="92" width="88" height="3" rx="1.5"/>',
+  },
+  '플랭크': {
+    A: { hx: 50, hy: 82, t: 188, a1: 90, f1: 180, l1: 15, s1: 15 },
+    B: { hx: 50, hy: 80, t: 188, a1: 90, f1: 180, l1: 13, s1: 17 },
+    props: FLOOR + '<rect x="0" y="92" width="96" height="3" rx="1.5"/>', period: 3200,
+  },
 };
+// 직접 추가한 운동: 이름에 든 말로 비슷한 동작의 그림을 골라 씀 (앞에 있을수록 먼저)
+const FIG_GUESS = [
+  [/풀오버/, '덤벨 풀오버'], [/트레드밀|러닝|달리|조깅|걷기|워킹(?!.*런지)/, '러닝 트레드밀'], [/자전거|사이클|바이크/, '실내 자전거'],
+  [/계단|스텝/, '스텝밀'], [/일립티컬|크로스 ?트레이너/, '일립티컬 머신'], [/로잉/, '케이블 시티드 로우'],
+  [/트라이셉|삼두|푸시다운|딥스/, '케이블 트라이셉 푸시다운'], [/덤벨.*킥백/, '덤벨 트라이셉 킥백'], [/킥백/, '케이블 힙 킥백'],
+  [/풀업|턱걸이|친업/, '어시스트 풀업'], [/풀다운|랫/, '머신 랫풀다운'], [/로우/, '케이블 시티드 로우'],
+  [/데드|굿모닝|RDL/i, '덤벨 스티프 레그 데드리프트'], [/힙 ?쓰러스트|브릿지|브리지/, '힙 쓰러스트'],
+  [/레그 ?프레스/, '머신 레그 프레스'], [/레그 ?컬|햄스트링 ?컬/, '시티드 레그 컬'], [/레그 ?익스텐션/, '레그 익스텐션'],
+  [/런지|스플릿/, '런지'], [/스쿼트/, '고블릿 스쿼트'], [/어브덕션|아웃 ?타이/, '힙 어브덕션'], [/어덕션|이너 ?타이/, '힙 어덕션'],
+  [/플랭크/, '플랭크'], [/크런치|복근|싯업|윗몸|레그 ?레이즈/, '크런치'], [/백 ?익스텐션|허리/, '백 익스텐션'],
+  [/카프|종아리/, null], // 비슷한 그림이 없으면 기본 동작
+  [/컬|이두/, '덤벨 해머 컬'], [/레이즈|사이드/, '덤벨 레터럴 레이즈'], [/로테이션|회전근/, '케이블 익스터널 로테이션'],
+  [/인클라인/, '인클라인 체스트 프레스'], [/숄더|어깨|오버헤드|밀리터리/, '머신 숄더 프레스'],
+  [/체스트|벤치|가슴|푸시업|푸쉬업|팔굽혀|플라이|펙/, '머신 체스트 프레스'],
+];
+const figGuessed = {};
+const guessFig = name => name in figGuessed ? figGuessed[name] : (figGuessed[name] = (FIG_GUESS.find(([re]) => re.test(name)) || [])[1] || null);
 const FIG_DEFAULT = {
   A: { hx: 50, hy: 52, t: -90, a1: 95, f1: 92, a2: 85, f2: 88, l1: 92, s1: 88, l2: 88, s2: 92 },
   B: { hx: 50, hy: 51, t: -90, a1: 70, f1: 40, a2: 110, f2: 140, l1: 88, s1: 92, l2: 92, s2: 88 },
@@ -1297,7 +1335,7 @@ function figMarkup(p, def) {
   }
   return `<g class="far">${far}</g><g>${body}</g><g>${att}</g>`;
 }
-const figDef = name => FIG[name] || FIG_DEFAULT;
+const figDef = name => FIG[name] || FIG[guessFig(name)] || FIG_DEFAULT;
 // 그림마다 박자를 조금씩 다르게. 이름으로 정해서 화면을 다시 그려도 동작이 튀지 않음
 const figOff = name => { let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 997; return h / 997; };
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -1445,17 +1483,23 @@ const CARDIO_NAMES = ['러닝', '자전거'];
 const manNum = n => n >= 10000 ? `${r1(n / 10000)}만` : fmtInt(n);
 
 // 추천 세트: 해 본 운동은 지난번 세트(모두 12회 이상이면 +2.5kg), 처음이면 목표 횟수만
+// 무게 올리기는 천천히 (2026-12-13 엄마: "한 번에 몇 kg씩 오르면 힘들어"):
+//  · 세트마다 지난번 무게 그대로 (가장 무거운 세트 무게로 다 맞추지 않음)
+//  · 최근 2번 연속 모든 세트를 12회 이상 했을 때만 올림
+//  · 올리는 폭은 가장 작게: 덤벨 1kg, 머신·케이블 20kg 미만 1kg / 그 이상 2kg. 올린 날은 10회부터
+const upStep = (n, w) => /덤벨/.test(n) || w < 20 ? 1 : 2;
+const half = v => String(Math.round(v * 2) / 2);
 function recoSets(n, today, count, reps, light) {
-  const last = doneDays(today).map(d => (G().sessions[d].items || []).find(i => i.ex === n)).find(it => it && it.sets.some(x => x.done));
-  let w = '', r = String(reps), up = false;
-  if (last) {
-    const ds = last.sets.filter(x => x.done), top = Math.max(...ds.map(x => +x.w || 0));
-    w = top ? String(top) : '';
-    if (top && ds.length >= 2 && ds.every(x => +x.r >= 12) && !light) { w = String(r1(top + 2.5)); r = '10'; up = true; }
-    else if (ds[0] && ds[0].r) r = ds[0].r;
-  }
-  if (light && w) w = String(r1(+w * 0.8));
-  return { sets: Array.from({ length: count }, () => ({ w, r, done: false })), up, prev: last ? w : '' };
+  const done = doneDays(today).map(d => (G().sessions[d].items || []).find(i => i.ex === n)).filter(it => it && it.sets.some(x => x.done)).map(it => it.sets.filter(x => x.done));
+  const last = done[0];
+  if (!last) return { sets: Array.from({ length: count }, () => ({ w: '', r: String(reps), done: false })), up: false };
+  const easy = ds => ds && ds.length >= 2 && ds.every(x => +x.r >= 12);
+  const up = !light && easy(last) && easy(done[1]) && last.some(x => +x.w > 0);
+  const sets = Array.from({ length: count }, (_, i) => {
+    const x = last[Math.min(i, last.length - 1)], w = +x.w || 0;
+    return { w: !w ? '' : light ? half(w * 0.8) : up ? half(w + upStep(n, w)) : String(w), r: up ? '10' : x.r || String(reps), done: false };
+  });
+  return { sets, up };
 }
 
 function recommendPlan() {
@@ -1541,7 +1585,7 @@ function recommendPlan() {
 
   const items = chosen.map(c => {
     const r = recoSets(c.ex, today, light ? 2 : c.sets, c.reps, light);
-    if (r.up) why.push(`${c.ex}: 지난번 12회씩 다 해서 ${r.sets[0].w}kg로 올렸어요`);
+    if (r.up) why.push(`${c.ex}: 2번 연속 12회씩 다 해서 ${r.sets[0].w}kg로 조금만 올렸어요 (힘들면 그대로 하세요)`);
     return { ex: c.ex, sets: r.sets };
   });
   if (!Object.keys(lastDay).length) why.push('처음 하는 운동은 마지막 2회가 힘들 정도의 무게로 시작해요');
