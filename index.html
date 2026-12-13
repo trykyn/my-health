@@ -271,7 +271,8 @@ ol.steps b { font-weight: 600; }
 .gx-head { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 6px; }
 .gx-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .gx-name b { font-size: 16px; font-weight: 800; }
-.gx-grp { font-size: 12px; color: var(--muted); font-weight: 700; }
+.gx-grp { font-size: 12px; color: var(--muted); font-weight: 700; align-self: flex-start; }
+button.gx-grp { text-decoration: underline; text-underline-offset: 2px; }
 .gx-last { font-size: 12px; color: var(--muted); }
 .gx-yt { font-size: 12px; color: var(--muted); text-decoration: underline; text-underline-offset: 2px; align-self: flex-start; }
 .gx .x { flex: none; width: 28px; height: 28px; border-radius: 50%; color: var(--muted); display: grid; place-items: center; }
@@ -1212,6 +1213,11 @@ const FIG = {
     B: { hx: 68, hy: 70, t: 180, a1: -90, f1: -90, l1: 15, s1: 90 },
     props: FLOOR + '<rect x="24" y="74" width="50" height="5" rx="2.5"/><line x1="30" y1="79" x2="30" y2="95"/><line x1="68" y1="79" x2="68" y2="95"/>', att: ['db1'],
   },
+  '캡틴스 체어 니 리프트': {
+    A: { hx: 46, hy: 46, t: -90, a1: 90, f1: 0, l1: 92, s1: 92 },
+    B: { hx: 46, hy: 46, t: -90, a1: 90, f1: 0, l1: -8, s1: 88 },
+    props: FLOOR + '<rect x="36" y="12" width="6" height="40" rx="3"/><rect x="42" y="33" width="26" height="4" rx="2"/><line x1="39" y1="52" x2="39" y2="95"/><line x1="66" y1="37" x2="66" y2="95"/>',
+  },
   '런지': {
     A: { hx: 50, hy: 52, t: -90, a1: 92, f1: 90, l1: 90, s1: 90, l2: 90, s2: 90 },
     B: { hx: 46, hy: 70, t: -90, a1: 92, f1: 90, l1: 15, s1: 95, l2: 120, s2: 160 },
@@ -1230,6 +1236,7 @@ const FIG = {
 };
 // 직접 추가한 운동: 이름에 든 말로 비슷한 동작의 그림을 골라 씀 (앞에 있을수록 먼저)
 const FIG_GUESS = [
+  [/캡틴|니 ?리프트|니업|행잉|레그 ?레이즈/, '캡틴스 체어 니 리프트'],
   [/풀오버/, '덤벨 풀오버'], [/트레드밀|러닝|달리|조깅|걷기|워킹(?!.*런지)/, '러닝 트레드밀'], [/자전거|사이클|바이크/, '실내 자전거'],
   [/계단|스텝/, '스텝밀'], [/일립티컬|크로스 ?트레이너/, '일립티컬 머신'], [/로잉/, '케이블 시티드 로우'],
   [/트라이셉|삼두|푸시다운|딥스/, '케이블 트라이셉 푸시다운'], [/덤벨.*킥백/, '덤벨 트라이셉 킥백'], [/킥백/, '케이블 힙 킥백'],
@@ -1368,7 +1375,8 @@ const EX_GROUPS = [
   ['가슴', ['머신 체스트 프레스', '인클라인 체스트 프레스']],
   ['어깨', ['머신 숄더 프레스', '시티드 덤벨 숄더 프레스', '덤벨 레터럴 레이즈', '케이블 레터럴 레이즈', '케이블 익스터널 로테이션']],
   ['팔', ['케이블 바이셉 컬', '덤벨 해머 컬', '덤벨 트라이셉스 익스텐션', '덤벨 트라이셉 킥백', '케이블 트라이셉 푸시다운']],
-  ['하체·엉덩이', ['스미스머신 스쿼트', '고블릿 스쿼트', '머신 레그 프레스', '레그 익스텐션', '시티드 레그 컬', '덤벨 스티프 레그 데드리프트', '힙 쓰러스트', '플레이트 힙 쓰러스트', '케이블 힙 킥백', '힙 어브덕션', '힙 어덕션']],
+  ['하체·엉덩이', ['스미스머신 스쿼트', '고블릿 스쿼트', '머신 레그 프레스', '레그 익스텐션', '시티드 레그 컬', '덤벨 스티프 레그 데드리프트', '힙 쓰러스트', '플레이트 힙 쓰러스트', '케이블 힙 킥백', '런지', '힙 어브덕션', '힙 어덕션']],
+  ['코어', ['크런치', '플랭크']],
   ['유산소', ['러닝 트레드밀', '일립티컬 머신', '실내 자전거', '스텝밀']],
 ];
 const G = () => {
@@ -1376,9 +1384,34 @@ const G = () => {
   g.plan = g.plan || {}; g.routines = g.routines || []; g.sessions = g.sessions || {}; g.custom = g.custom || [];
   return g;
 };
-const groupOf = n => (EX_GROUPS.find(([, l]) => l.includes(n)) || ['기타'])[0];
+// 직접 추가한 운동도 부위에 연결: 계획·추천·이번 주 부위별 운동량·기록 모두 같은 부위로 셈
+const GROUP_NAMES = EX_GROUPS.map(([g]) => g);
+const FIG_GROUP = { '덤벨 풀오버': '등', '캡틴스 체어 니 리프트': '코어' }; // 목록에는 없고 그림만 있는 운동의 부위
+const listGroup = n => (EX_GROUPS.find(([, l]) => l.includes(n)) || [])[0];
+const customOf = n => G().custom.find(c => c.name === n);
+const guessGroup = n => { const f = FIG[n] ? n : guessFig(n); return f ? listGroup(f) || FIG_GROUP[f] || null : null; };
+const groupOf = n => listGroup(n) || (customOf(n) || {}).g || guessGroup(n) || '기타';
 const isCardio = n => groupOf(n) === '유산소';
-const exGroups = () => [...EX_GROUPS, ...(G().custom.length ? [['내가 추가', G().custom.map(c => c.name)]] : [])];
+// 운동 고르기 목록: 직접 추가한 운동은 그 부위 칸 맨 아래에. 부위를 모르는 것만 따로
+const exGroups = () => {
+  const extra = {}, other = [];
+  for (const { name } of G().custom) {
+    if (listGroup(name)) continue; // 이미 목록에 있는 이름이면 두 번 보이지 않게
+    const g = groupOf(name);
+    if (GROUP_NAMES.includes(g)) (extra[g] = extra[g] || []).push(name); else other.push(name);
+  }
+  return [...EX_GROUPS.map(([g, l]) => [g, [...l, ...(extra[g] || [])]]), ...(other.length ? [['부위를 아직 안 정한 운동', other]] : [])];
+};
+// 부위 고르기 (직접 추가할 때 이름으로 짐작이 안 되면, 또는 운동 카드의 부위를 눌러 바꿀 때)
+function askGroup(n, cur) {
+  const v = prompt(`'${n}'은(는) 어느 부위 운동이에요? 번호를 적어 주세요\n${GROUP_NAMES.map((g, i) => `${i + 1}. ${g}`).join('\n')}`, cur ? GROUP_NAMES.indexOf(cur) + 1 : '');
+  return GROUP_NAMES[parseInt(v, 10) - 1] || null;
+}
+function setCustomGroup(n, g) {
+  const c = customOf(n);
+  if (c) c.g = g; else G().custom.push({ name: n, g });
+  save(); saveMeta();
+}
 const ytUrl = n => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(n + ' 자세');
 
 // 주간 계획
@@ -1551,7 +1584,8 @@ function recommendPlan() {
   for (const d of doneDays(addDays(today, 1)).reverse()) for (const it of G().sessions[d].items) triedAt[it.ex] = d;
   // 부위 안에서: 좋아하는 것 → 해 본 것(최근 순) → 기본 순서. 손목 주의 운동은 이미 하나 있으면 건너뜀
   const pickFrom = (g, k) => {
-    const list = g === '하체·엉덩이' && legBusy ? ['덤벨 스티프 레그 데드리프트', '힙 쓰러스트', '케이블 힙 킥백', '플레이트 힙 쓰러스트', '힙 어브덕션'] : RECO_PICK[g];
+    const list = g === '하체·엉덩이' && legBusy ? ['덤벨 스티프 레그 데드리프트', '힙 쓰러스트', '케이블 힙 킥백', '플레이트 힙 쓰러스트', '힙 어브덕션']
+      : [...RECO_PICK[g], ...G().custom.map(c => c.name).filter(n => !RECO_PICK[g].includes(n) && groupOf(n) === g)];
     const wristTaken = chosen.some(c => CAUTION[c.ex]);
     return [...list].filter(n => !chosen.some(c => c.ex === n) && !(wristTaken && CAUTION[n]))
       .sort((a, b) => LIKED.includes(b) - LIKED.includes(a) || (triedAt[b] || '').localeCompare(triedAt[a] || '') || list.indexOf(a) - list.indexOf(b))[k];
@@ -1625,7 +1659,7 @@ function sessionCard() {
     const cardio = isCardio(it.ex), hint = lastText(it.ex, ds);
     return `<div class="card gx ${i === cur ? 'cur' : ''}">
       <div class="gx-head">${figSvg(it.ex, 64)}
-        <div class="gx-name"><b>${esc(it.ex)}</b><span class="gx-grp">${groupOf(it.ex)}</span>
+        <div class="gx-name"><b>${esc(it.ex)}</b>${listGroup(it.ex) ? `<span class="gx-grp">${groupOf(it.ex)}</span>` : `<button class="gx-grp" data-ex-group="${esc(it.ex)}">${groupOf(it.ex)} · 바꾸기</button>`}
           ${hint ? `<span class="gx-last">${esc(hint)}</span>` : ''}
           <a class="gx-yt" href="${ytUrl(it.ex)}" target="_blank" rel="noopener">자세 영상 ↗</a></div>
         ${plan && i ? `<button class="x up" data-gx-up="${i}" aria-label="${esc(it.ex)} 앞으로">↑</button>` : ''}<button class="x" data-gx-del="${i}" aria-label="${esc(it.ex)} 빼기">${X_ICON}</button></div>
@@ -1675,7 +1709,7 @@ function pickerHtml() {
   return `<div class="picker" id="picker">
     <div class="fld" style="margin:10px 0 6px"><input id="pk-q" placeholder="운동 이름 검색" autocomplete="off"></div>
     ${exGroups().map(([g, list]) => `<div class="pk-g" data-g><h4>${g}</h4>
-      ${list.map(n => `<button class="pk ${have.has(n) ? 'have' : ''} ${CAUTION[n] && wu && wu.ex !== n ? 'off' : ''}" data-pick-ex="${esc(n)}">${figSvg(n, 44)}<span>${esc(n)}${CAUTION[n] ? `<small class="pk-c">${CAUTION[n]} 주의 · 하루 하나만${wu && wu.ex !== n ? ` (오늘은 ${esc(wu.ex)})` : ''}</small>` : ''}</span><b>${have.has(n) ? '추가됨' : '＋'}</b></button>`).join('')}</div>`).join('')}
+      ${list.map(n => `<button class="pk ${have.has(n) ? 'have' : ''} ${CAUTION[n] && wu && wu.ex !== n ? 'off' : ''}" data-pick-ex="${esc(n)}">${figSvg(n, 44)}<span>${esc(n)}${customOf(n) ? '<small class="pk-c">직접 추가</small>' : ''}${CAUTION[n] ? `<small class="pk-c">${CAUTION[n]} 주의 · 하루 하나만${wu && wu.ex !== n ? ` (오늘은 ${esc(wu.ex)})` : ''}</small>` : ''}</span><b>${have.has(n) ? '추가됨' : '＋'}</b></button>`).join('')}</div>`).join('')}
     <div class="detail-foot"><button class="link" data-act="ex-custom">목록에 없는 운동 직접 추가</button><button class="btn small ghost" data-act="picker">닫기</button></div>
   </div>`;
 }
@@ -1932,11 +1966,20 @@ function gymClick(t) {
     }
     toast(`${n} 추가`); pickerOpen = false; renderGym(); return true;
   }
+  if (t.dataset.exGroup) {
+    const n = t.dataset.exGroup, g = askGroup(n, groupOf(n));
+    if (g) { setCustomGroup(n, g); renderGym(); toast(`${n}: ${g} 운동`); }
+    return true;
+  }
   if (a === 'ex-custom') {
     const n = (prompt('운동 이름을 적어 주세요') || '').trim().slice(0, 30);
     if (!n) return true;
     if (CAUTION[n] && wristUsed(s) && wristUsed(s).ex !== n) { toast(`손목 주의 운동은 하루 하나만: 오늘은 ${wristUsed(s).ex}`); return true; }
-    if (!exGroups().some(([, l]) => l.includes(n))) { G().custom.push({ name: n }); saveMeta(); }
+    if (!exGroups().some(([, l]) => l.includes(n))) {
+      const guess = guessGroup(n), g = guess || askGroup(n);
+      G().custom.push(g ? { name: n, g } : { name: n }); saveMeta();
+      if (g) toast(guess ? `${n}: ${g} 운동으로 넣었어요 (카드의 부위를 누르면 바꿔요)` : `${n}: ${g} 운동으로 넣었어요`);
+    }
     if (!s.items.some(i => i.ex === n)) s.items.push({ ex: n, sets: lastSetsFor(n, today) });
     pickerOpen = false; saveSession(today); renderGym(); return true;
   }
