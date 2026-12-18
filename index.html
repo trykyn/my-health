@@ -274,6 +274,11 @@ ol.steps b { font-weight: 600; }
 .gx-grp { font-size: 12px; color: var(--muted); font-weight: 700; align-self: flex-start; }
 button.gx-grp { text-decoration: underline; text-underline-offset: 2px; }
 .gx-last { font-size: 12px; color: var(--muted); }
+.extip summary { font-size: 12px; font-weight: 700; color: var(--accent); cursor: pointer; list-style: none; }
+.extip summary::-webkit-details-marker { display: none; }
+.extip summary::after { content: ' ▾'; }
+.extip[open] summary::after { content: ' ▴'; }
+.extip ul { margin: 4px 0 2px; padding-left: 16px; font-size: 13px; line-height: 1.45; }
 .gx-yt { font-size: 12px; color: var(--muted); text-decoration: underline; text-underline-offset: 2px; align-self: flex-start; }
 .gx .x { flex: none; width: 28px; height: 28px; border-radius: 50%; color: var(--muted); display: grid; place-items: center; }
 .gx .x svg { width: 16px; height: 16px; }
@@ -289,6 +294,8 @@ button.gx-grp { text-decoration: underline; text-underline-offset: 2px; }
 .gx-foot { display: flex; gap: 14px; padding-left: 28px; }
 .pk.off { opacity: .45; }
 .pk-c { display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
+.focus3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.focus3 .btn { padding: 0 6px; min-height: 44px; font-size: 14px; }
 .reco-btn { width: 100%; background: var(--mint); color: var(--tile-ink); }
 .reco-why { background: rgba(255, 255, 255, .08); border-radius: 16px; padding: 10px 12px; margin: 10px 0 0; font-size: 13px; }
 .reco-why b { color: var(--hi); }
@@ -1213,6 +1220,16 @@ const FIG = {
     B: { hx: 68, hy: 70, t: 180, a1: -90, f1: -90, l1: 15, s1: 90 },
     props: FLOOR + '<rect x="24" y="74" width="50" height="5" rx="2.5"/><line x1="30" y1="79" x2="30" y2="95"/><line x1="68" y1="79" x2="68" y2="95"/>', att: ['db1'],
   },
+  '루마니안 데드리프트': {
+    A: { hx: 50, hy: 52, t: -90, a1: 92, f1: 90, l1: 92, s1: 88 },
+    B: { hx: 44, hy: 53, t: -12, a1: 92, f1: 90, l1: 80, s1: 100 },
+    props: FLOOR, att: ['barbell'],
+  },
+  '불가리안 스플릿 스쿼트': {
+    A: { hx: 48, hy: 52, t: -88, a1: 92, f1: 90, l1: 75, s1: 100, l2: 115, s2: 200 },
+    B: { hx: 44, hy: 68, t: -80, a1: 92, f1: 90, l1: 15, s1: 100, l2: 130, s2: 241 },
+    props: FLOOR + '<rect x="6" y="66" width="26" height="5" rx="2.5"/><line x1="12" y1="71" x2="12" y2="95"/><line x1="26" y1="71" x2="26" y2="95"/>',
+  },
   '캡틴스 체어 니 리프트': {
     A: { hx: 46, hy: 46, t: -90, a1: 90, f1: 0, l1: 92, s1: 92 },
     B: { hx: 46, hy: 46, t: -90, a1: 90, f1: 0, l1: -8, s1: 88 },
@@ -1332,6 +1349,7 @@ function figMarkup(p, def) {
     else if (a === 'bar') att += `<path class="ir" d="M${(hands[0][0] - 10).toFixed(1)},${hands[0][1].toFixed(1)}h20" stroke-width="2.6"/>`;
     else if (a === 'db') att += dumbbell(hands[0], 90) + (p.front ? dumbbell(hands[1], 90) : '');
     else if (a === 'db1') att += dumbbell(hands[0], 90);
+    else if (a === 'barbell') { const h = hands[0]; att += `<path class="ir" d="M${(h[0] - 9).toFixed(1)},${h[1].toFixed(1)}h18" stroke-width="2.4"/><circle class="irf" cx="${h[0].toFixed(1)}" cy="${h[1].toFixed(1)}" r="8"/><circle class="skf" cx="${h[0].toFixed(1)}" cy="${h[1].toFixed(1)}" r="1.8"/>`; }
     else if (a === 'dbf') att += hands.map(h => dumbbell(h, 90)).join('');
     else if (a === 'smith') att += `<path class="ir" d="M${(sho[0] - 12).toFixed(1)},${(sho[1] - 1).toFixed(1)}h24" stroke-width="3"/><circle class="irf" cx="${sho[0].toFixed(1)}" cy="${(sho[1] - 1).toFixed(1)}" r="3.2"/>`;
     else if (a === 'barhip') att += `<path class="ir" d="M${(hip[0] - 10).toFixed(1)},${(hip[1] - 6).toFixed(1)}h20" stroke-width="2.6"/><circle class="irf" cx="${hip[0].toFixed(1)}" cy="${(hip[1] - 6).toFixed(1)}" r="5.5"/>`;
@@ -1375,7 +1393,7 @@ const EX_GROUPS = [
   ['가슴', ['머신 체스트 프레스', '인클라인 체스트 프레스']],
   ['어깨', ['머신 숄더 프레스', '시티드 덤벨 숄더 프레스', '덤벨 레터럴 레이즈', '케이블 레터럴 레이즈', '케이블 익스터널 로테이션']],
   ['팔', ['케이블 바이셉 컬', '덤벨 해머 컬', '덤벨 트라이셉스 익스텐션', '덤벨 트라이셉 킥백', '케이블 트라이셉 푸시다운']],
-  ['하체·엉덩이', ['스미스머신 스쿼트', '고블릿 스쿼트', '머신 레그 프레스', '레그 익스텐션', '시티드 레그 컬', '덤벨 스티프 레그 데드리프트', '힙 쓰러스트', '플레이트 힙 쓰러스트', '케이블 힙 킥백', '런지', '힙 어브덕션', '힙 어덕션']],
+  ['하체·엉덩이', ['스미스머신 스쿼트', '고블릿 스쿼트', '불가리안 스플릿 스쿼트', '머신 레그 프레스', '레그 익스텐션', '시티드 레그 컬', '덤벨 스티프 레그 데드리프트', '루마니안 데드리프트', '힙 쓰러스트', '플레이트 힙 쓰러스트', '케이블 힙 킥백', '런지', '힙 어브덕션', '힙 어덕션']],
   ['코어', ['크런치', '플랭크']],
   ['유산소', ['러닝 트레드밀', '일립티컬 머신', '실내 자전거', '스텝밀']],
 ];
@@ -1496,20 +1514,71 @@ const pastPlan = () => Object.keys(G().sessions).filter(d => d < todayStr() && d
 //  7. 많이 쓴 부위는 쉼(러닝·걸음이 많으면 하체는 엉덩이만), 생리 1~3일째는 30분·2세트로 가볍게
 const RECO_PICK = {
   '등': ['머신 랫풀다운', '케이블 시티드 로우', '머신 시티드 로우', '랫풀다운', '어시스트 풀업', '스트레이트 암 풀다운', '백 익스텐션'],
-  '하체·엉덩이': ['덤벨 스티프 레그 데드리프트', '힙 쓰러스트', '머신 레그 프레스', '시티드 레그 컬', '레그 익스텐션', '케이블 힙 킥백', '힙 어브덕션', '플레이트 힙 쓰러스트', '고블릿 스쿼트', '스미스머신 스쿼트', '힙 어덕션'],
+  '하체·엉덩이': ['덤벨 스티프 레그 데드리프트', '루마니안 데드리프트', '힙 쓰러스트', '머신 레그 프레스', '불가리안 스플릿 스쿼트', '시티드 레그 컬', '레그 익스텐션', '케이블 힙 킥백', '힙 어브덕션', '플레이트 힙 쓰러스트', '고블릿 스쿼트', '스미스머신 스쿼트', '힙 어덕션'],
   '가슴': ['머신 체스트 프레스', '인클라인 체스트 프레스'],
   '어깨': ['덤벨 레터럴 레이즈', '케이블 레터럴 레이즈', '머신 숄더 프레스', '시티드 덤벨 숄더 프레스'],
+  '코어': ['플랭크', '캡틴스 체어 니 리프트', '크런치'],
   '팔': ['케이블 트라이셉 푸시다운', '덤벨 해머 컬', '케이블 바이셉 컬'],
 };
-const LIKED = ['덤벨 스티프 레그 데드리프트']; // 좋아하는 운동은 먼저
+const LIKED = ['덤벨 스티프 레그 데드리프트', '루마니안 데드리프트']; // 좋아하는 운동은 먼저
 const WARMUP = '케이블 익스터널 로테이션';
+// 운동마다 자세 주의 (짧게 2~3줄). 직접 추가한 운동은 이름으로 짐작한 비슷한 운동 것을 보여 줌
+const TIPS = {
+  "케이블 시티드 로우": ["가슴을 펴고 허리는 곧게, 몸을 뒤로 젖히며 당기지 않기","손이 아니라 팔꿈치를 뒤로 보낸다는 느낌","당긴 끝에서 날개뼈를 모았다가 천천히 풀기"],
+  "머신 시티드 로우": ["가슴을 패드에 붙인 채로 당기기","어깨가 귀 쪽으로 올라가지 않게","팔꿈치를 몸 옆으로 붙여 뒤로"],
+  "랫풀다운": ["바는 쇄골(가슴 위)까지만, 목 뒤로 내리지 않기","몸을 살짝 뒤로 기울이고 가슴을 바 쪽으로","어깨를 먼저 내린 뒤 팔꿈치를 옆구리로"],
+  "머신 랫풀다운": ["허벅지 패드를 단단히 고정","어깨를 귀에서 멀리 내린 상태로 당기기","올릴 때 팔이 끝까지 펴지도록 천천히"],
+  "어시스트 풀업": ["보조 무게가 클수록 쉬워요 — 처음엔 넉넉하게","턱이 바 위로 올라올 때까지 가슴을 바 쪽으로","내려갈 때 툭 떨어지지 말고 3초쯤 천천히"],
+  "스트레이트 암 풀다운": ["팔꿈치는 살짝만 굽힌 채 고정","팔로 누르지 말고 등(겨드랑이 아래)으로 끌어내리기","허리가 꺾이지 않게 배에 힘"],
+  "원암 덤벨 로우": ["등은 바닥과 거의 평행, 허리 곧게","덤벨을 엉덩이 쪽으로 끌어올리기","손목은 곧게, 손잡이를 너무 꽉 쥐지 않기"],
+  "덤벨 로우": ["엉덩이를 뒤로 빼고 등은 곧게 (둥글게 말지 않기)","팔꿈치를 몸 옆으로 붙여 뒤로","손목은 곧게, 무게는 가볍게 시작"],
+  "백 익스텐션": ["몸이 일자가 될 때까지만, 뒤로 젖히지 않기","엉덩이 힘으로 올라오기","천천히 내려가고 반동 쓰지 않기"],
+  "머신 체스트 프레스": ["손잡이는 가슴 가운데 높이로 의자 맞추기","어깨를 의자에 붙이고 날개뼈를 살짝 모은 채","팔꿈치는 몸통에서 45°쯤, 끝까지 잠그지 않기"],
+  "인클라인 체스트 프레스": ["등과 어깨를 등받이에 붙이고","위쪽 가슴으로 밀어 올린다는 느낌","어깨가 아프면 범위를 줄이고 무게도 줄이기"],
+  "머신 숄더 프레스": ["손잡이는 어깨 높이에서 시작","허리를 등받이에 붙이고 배에 힘","팔꿈치를 끝까지 잠그지 않기, 아프면 바로 멈추기"],
+  "시티드 덤벨 숄더 프레스": ["손목을 곧게 세워 덤벨이 손목 위에 오게","귀 옆까지만 내리기","허리가 뜨지 않게 등받이에 붙이기"],
+  "덤벨 레터럴 레이즈": ["어깨 높이까지만 들기 (그 위로 올리지 않기)","팔꿈치를 살짝 굽혀 새끼손가락 쪽이 약간 위로","가볍게, 반동 없이 천천히"],
+  "케이블 레터럴 레이즈": ["케이블을 몸 앞쪽으로 지나가게 서기","어깨 높이까지만, 어깨가 올라가지 않게","내릴 때 천천히 버티기"],
+  "케이블 익스터널 로테이션": ["팔꿈치를 옆구리에 딱 붙인 채","아주 가벼운 무게로 바깥쪽으로 천천히 돌리기","어깨 준비운동이라 힘들면 안 돼요"],
+  "케이블 바이셉 컬": ["팔꿈치를 옆구리에 고정, 앞뒤로 움직이지 않기","손목은 곧게 (안쪽으로 꺾지 않기)","내릴 때도 천천히"],
+  "덤벨 해머 컬": ["손바닥이 서로 마주 보게 (망치 잡듯)","팔꿈치 고정, 몸을 흔들지 않기","손목은 곧게"],
+  "덤벨 트라이셉스 익스텐션": ["팔꿈치가 옆으로 벌어지지 않게 머리 옆에 고정","손목은 곧게, 가벼운 무게로","어깨가 불편하면 푸시다운으로 바꾸기"],
+  "덤벨 트라이셉 킥백": ["위팔은 몸통과 평행하게 고정","팔꿈치 아래만 뒤로 펴기","손목은 곧게, 가볍게"],
+  "케이블 트라이셉 푸시다운": ["팔꿈치를 옆구리에 붙이고 고정","어깨가 앞으로 말리지 않게 가슴 펴기","아래에서 팔을 끝까지 펴고 1초 멈추기"],
+  "스미스머신 스쿼트": ["발은 바보다 조금 앞에, 어깨너비","무릎은 발끝과 같은 방향으로","허리가 둥글게 말리기 전까지만 앉기"],
+  "고블릿 스쿼트": ["덤벨을 가슴에 붙여 들고 팔꿈치는 아래로","가슴을 세우고 엉덩이를 뒤·아래로","손목이 꺾이면 덤벨 머리를 손바닥으로 받치기"],
+  "불가리안 스플릿 스쿼트": ["앞발은 벤치에서 충분히 멀리 (한 걸음 반)","앞 무릎이 안쪽으로 모이지 않게","처음엔 맨몸으로, 균형이 잡히면 무게 추가"],
+  "머신 레그 프레스": ["허리와 엉덩이가 등받이에서 뜨지 않게","무릎은 끝까지 잠그지 않기","무릎이 가슴 쪽으로 너무 깊이 오지 않게"],
+  "레그 익스텐션": ["무릎 관절이 기계 회전축과 맞게 의자 조절","끝에서 1초 멈췄다 천천히 내리기","무릎이 아프면 범위를 줄이기"],
+  "시티드 레그 컬": ["무릎을 회전축에 맞추고 허벅지 패드 고정","엉덩이가 들리지 않게","내릴 때 천천히"],
+  "덤벨 스티프 레그 데드리프트": ["무릎은 살짝만 굽히고 엉덩이를 뒤로 밀기","덤벨은 다리에 붙여서 내리고 등은 곧게","허벅지 뒤가 당기는 데까지만 내려가기"],
+  "루마니안 데드리프트": ["바를 허벅지에 붙인 채 엉덩이를 뒤로 밀며 내리기","등은 곧게, 무릎은 살짝 굽힌 채 고정","정강이 중간쯤까지, 올라올 때 엉덩이를 앞으로"],
+  "힙 쓰러스트": ["날개뼈 아래를 벤치에 걸치기","턱을 당기고 엉덩이로 밀어 올려 몸통과 허벅지가 일자","허리를 젖히지 말고 위에서 엉덩이 꽉 1초"],
+  "플레이트 힙 쓰러스트": ["원판은 골반 위에 두 손으로 받치기","엉덩이로 밀어 올리고 허리는 젖히지 않기","위에서 1초 멈추기"],
+  "케이블 힙 킥백": ["상체는 살짝 숙이고 배에 힘","허리를 젖히지 말고 엉덩이로 다리를 뒤로","천천히 돌아오기"],
+  "런지": ["앞 무릎이 발끝 방향, 안쪽으로 모이지 않게","뒤 무릎이 바닥 가까이 갈 때까지 곧게 내려가기","상체는 세운 채로"],
+  "힙 어브덕션": ["등을 등받이에 붙이고 바깥으로 밀기","반동 없이 천천히","끝에서 1초 버티기"],
+  "힙 어덕션": ["안쪽 허벅지로 모으기","천천히 벌리며 버티기","무게는 가볍게 시작"],
+  "크런치": ["목을 당기지 말고 턱과 가슴 사이 주먹 하나","허리는 바닥에 붙이고 어깨만 살짝 들기","숨을 내쉬며 올라오기"],
+  "플랭크": ["팔꿈치는 어깨 바로 아래","머리부터 발뒤꿈치까지 일자, 엉덩이가 처지거나 솟지 않게","숨은 참지 말고 계속 쉬기"],
+  "캡틴스 체어 니 리프트": ["등을 패드에 붙이고 어깨를 귀에서 멀리","반동 없이 배 힘으로 무릎을 가슴 쪽으로","내릴 때 천천히"],
+  "덤벨 풀오버": ["덤벨 한 개를 두 손으로 받치고 팔꿈치는 살짝 굽혀 고정","머리 뒤로는 어깨가 편한 데까지만","허리가 뜨지 않게 배에 힘"],
+  "러닝 트레드밀": ["손잡이를 잡지 말고 팔을 자연스럽게","보폭은 작게, 발은 몸 바로 아래로","처음 5분은 천천히 걷기로 몸 풀기"],
+  "일립티컬 머신": ["허리를 세우고 발바닥 전체로 밀기","손잡이에 기대지 않기","숨이 약간 찰 정도의 속도"],
+  "실내 자전거": ["안장 높이: 페달이 가장 아래일 때 무릎이 살짝 굽게","어깨 힘 빼고 손잡이를 가볍게","무릎이 바깥으로 벌어지지 않게"],
+  "스텝밀": ["손잡이에 체중을 싣지 말고 가볍게만 잡기","발 전체로 계단을 딛기","허리 세우고 천천히 시작"],
+};
+const tipsOf = n => TIPS[n] ? { list: TIPS[n] } : TIPS[guessFig(n)] ? { list: TIPS[guessFig(n)], like: guessFig(n) } : null;
 // 손목 주의: 손목에 무게가 실리거나 꺾이는 운동. 하루 하나만 (추천·직접 추가 모두)
 const CAUTION = {
-  '원암 덤벨 로우': '손목', '덤벨 로우': '손목', '스미스머신 스쿼트': '손목', '고블릿 스쿼트': '손목', '덤벨 스티프 레그 데드리프트': '손목',
+  '원암 덤벨 로우': '손목', '덤벨 로우': '손목', '스미스머신 스쿼트': '손목', '고블릿 스쿼트': '손목', '덤벨 스티프 레그 데드리프트': '손목', '루마니안 데드리프트': '손목',
   '시티드 덤벨 숄더 프레스': '손목', '케이블 바이셉 컬': '손목', '덤벨 트라이셉스 익스텐션': '손목', '덤벨 트라이셉 킥백': '손목',
 };
 const wristUsed = s => (s ? s.items : []).find(i => CAUTION[i.ex]);
-const RECO_BASE = { '등': 3, '하체·엉덩이': 3, '가슴': 2, '어깨': 2, '팔': 1 };
+const RECO_BASE = { '등': 3, '하체·엉덩이': 3, '가슴': 2, '어깨': 2, '팔': 1, '코어': 1 };
+// 하체 위주 날: 큰 하체 운동(여러 관절) / 작은 하체 운동(한 부위만)
+const SMALL_LEG = ['시티드 레그 컬', '레그 익스텐션', '힙 어브덕션', '힙 어덕션', '케이블 힙 킥백'];
+const FOCUS = { all: '골고루', upper: '상체 위주', lower: '하체 위주' };
 // 헬스 말고 적은 운동이 어느 부위를 얼마나 썼는지 (대략)
 const MINE_LOAD = { 러닝: { '하체·엉덩이': 4 }, 자전거: { '하체·엉덩이': 3 }, 필라테스: { '하체·엉덩이': 2, '등': 1 }, 홈트레이닝: { '하체·엉덩이': 2, '가슴': 1 } };
 const CARDIO_NAMES = ['러닝', '자전거'];
@@ -1535,7 +1604,7 @@ function recoSets(n, today, count, reps, light) {
   return { sets, up };
 }
 
-function recommendPlan() {
+function recommendPlan(focus = 'all') {
   const today = todayStr(), days = Array.from({ length: 7 }, (_, i) => addDays(today, -i));
   const load = {}, add = (g, v) => (load[g] = (load[g] || 0) + v), why = [];
   let cardioMin = 0, sets = 0;
@@ -1583,17 +1652,32 @@ function recommendPlan() {
   const triedAt = {};
   for (const d of doneDays(addDays(today, 1)).reverse()) for (const it of G().sessions[d].items) triedAt[it.ex] = d;
   // 부위 안에서: 좋아하는 것 → 해 본 것(최근 순) → 기본 순서. 손목 주의 운동은 이미 하나 있으면 건너뜀
-  const pickFrom = (g, k) => {
-    const list = g === '하체·엉덩이' && legBusy ? ['덤벨 스티프 레그 데드리프트', '힙 쓰러스트', '케이블 힙 킥백', '플레이트 힙 쓰러스트', '힙 어브덕션']
+  const pickFrom = (g, k, only) => {
+    const list = g === '하체·엉덩이' && legBusy && focus === 'all' ? ['덤벨 스티프 레그 데드리프트', '루마니안 데드리프트', '힙 쓰러스트', '케이블 힙 킥백', '플레이트 힙 쓰러스트', '힙 어브덕션']
       : [...RECO_PICK[g], ...G().custom.map(c => c.name).filter(n => !RECO_PICK[g].includes(n) && groupOf(n) === g)];
     const wristTaken = chosen.some(c => CAUTION[c.ex]);
-    return [...list].filter(n => !chosen.some(c => c.ex === n) && !(wristTaken && CAUTION[n]))
+    return [...list].filter(n => !chosen.some(c => c.ex === n) && !(wristTaken && CAUTION[n]) && (!only || only(n)))
       .sort((a, b) => LIKED.includes(b) - LIKED.includes(a) || (triedAt[b] || '').localeCompare(triedAt[a] || '') || list.indexOf(a) - list.indexOf(b))[k];
   };
   const big = light ? 6 : 8, small = light ? 4 : 5; // 운동 하나에 걸리는 분 (세트 + 쉬는 시간 + 자리 옮기기)
-  const chosen = [{ g: '준비', ex: WARMUP, min: 3, sets: 2, reps: 15 }];
-  const take = (g, min, sets, reps) => { const ex = pickFrom(g, 0); if (ex) chosen.push({ g, ex, min, sets, reps }); };
-  // 데드리프트(좋아하는 손목 주의 운동)를 먼저 잡고, 등은 손목 부담 없는 머신·케이블로
+  // 하체 위주 날은 어깨 준비운동 없이 바로 하체
+  const chosen = focus === 'lower' ? [] : [{ g: '준비', ex: WARMUP, min: 3, sets: 2, reps: 15 }];
+  const take = (g, min, sets, reps, only) => { const ex = pickFrom(g, 0, only); if (ex) chosen.push({ g, ex, min, sets, reps }); };
+  const total = () => chosen.reduce((a, c) => a + c.min, 0);
+  if (focus === 'upper') {
+    // 상체 위주: 등 2 → 가슴 → 어깨 → 팔 (등을 가슴보다 많이)
+    take('등', big, 3, 10); take('등', big, 3, 10); take('가슴', big, 3, 10); take('어깨', small, 3, 12); take('팔', small, 2, 12);
+    why.push('상체 위주: 등 2개 → 가슴 → 어깨 → 팔 (하체는 오늘 쉬어요)');
+  } else if (focus === 'lower') {
+    // 하체 위주: 큰 하체 운동 3개(데드리프트 먼저) → 작은 하체 운동 2개 → 코어 하나
+    const bigLeg = n => !SMALL_LEG.includes(n);
+    for (let i = 0; i < 3; i++) take('하체·엉덩이', big, 3, 10, bigLeg);
+    for (let i = 0; i < 2; i++) if (total() + small <= maxMin) take('하체·엉덩이', small, 3, 12, n => SMALL_LEG.includes(n));
+    if (total() + small <= maxMin) take('코어', small, 3, 12);
+    why.push('하체 위주: 큰 하체 운동 먼저 → 작은 하체 운동 → 코어로 마무리');
+    if (legBusy) why.push('이번 주에 다리를 많이 썼어요 → 힘들면 무게를 조금 줄여요');
+  } else {
+  // 골고루: 데드리프트(좋아하는 손목 주의 운동)를 먼저 잡고, 등은 손목 부담 없는 머신·케이블로
   take('하체·엉덩이', big, 3, 10); take('등', big, 3, 10); take('등', big, 3, 10);
   const extra = [
     { g: '가슴', min: big, sets: 3, reps: 10, score: need['가슴'] },
@@ -1601,20 +1685,20 @@ function recommendPlan() {
     ...(legBusy ? [] : [{ g: '하체·엉덩이', min: big, sets: 3, reps: 10, score: need['하체·엉덩이'] - 1 }]),
     { g: '팔', min: small, sets: 2, reps: 12, score: need['팔'] },
   ].sort((a, b) => b.score - a.score);
-  const total = () => chosen.reduce((a, c) => a + c.min, 0);
   for (const e of extra) if (total() + e.min <= maxMin) take(e.g, e.min, e.sets, e.reps);
+  }
 
   // 하는 순서: 준비운동 → (하체가 주인공이거나 데드리프트·레그 프레스 같은 큰 하체 운동이면 하체 먼저) → 등 → 가슴 → 어깨 → 팔
   // → (엉덩이 보조 운동만 있으면 마무리로). 데드리프트는 등 운동으로 손아귀·손목이 지치기 전에
-  const BIG_LEG = ['덤벨 스티프 레그 데드리프트', '머신 레그 프레스', '스미스머신 스쿼트'];
+  const BIG_LEG = ['덤벨 스티프 레그 데드리프트', '루마니안 데드리프트', '머신 레그 프레스', '스미스머신 스쿼트', '고블릿 스쿼트', '불가리안 스플릿 스쿼트'];
   const legsMain = chosen.filter(c => c.g === '하체·엉덩이').length >= 2 || chosen.some(c => BIG_LEG.includes(c.ex));
-  const rank = { 준비: 0, '하체·엉덩이': legsMain ? 1 : 9, 등: 2, 가슴: 3, 어깨: 4, 팔: 5 };
+  const rank = { 준비: 0, '하체·엉덩이': legsMain ? 1 : 9, 등: 2, 가슴: 3, 어깨: 4, 팔: 5, 코어: 10 };
   chosen.sort((a, b) => rank[a.g] - rank[b.g]);
 
-  why.push('어깨 튼튼하게: 회전근 준비운동부터, 어깨 운동 하나 · 등 운동은 가슴보다 많이 (어깨가 앞으로 말리지 않게)');
+  if (focus !== 'lower') why.push('어깨 튼튼하게: 회전근 준비운동부터, 어깨 운동 하나 · 등 운동은 가슴보다 많이 (어깨가 앞으로 말리지 않게)');
   const wr = chosen.find(c => CAUTION[c.ex]);
   why.push(wr ? `손목 주의 운동은 하루 하나만: 오늘은 ${wr.ex}` : '손목 주의 운동 없이 짰어요');
-  if (legBusy) why.push('다리는 이번 주에 많이 썼어요 → 하체는 엉덩이 운동 하나만');
+  if (legBusy && focus === 'all') why.push('다리는 이번 주에 많이 썼어요 → 하체는 엉덩이 운동 하나만');
   why.push(`순서: ${chosen.map(c => c.g === '준비' ? '어깨 준비' : c.g === '하체·엉덩이' ? '엉덩이·하체' : c.g).filter((g, i, a) => a.indexOf(g) === i).join(' → ')} · 근력 약 ${total()}분`);
 
   const items = chosen.map(c => {
@@ -1625,9 +1709,11 @@ function recommendPlan() {
   if (!Object.keys(lastDay).length) why.push('처음 하는 운동은 마지막 2회가 힘들 정도의 무게로 시작해요');
   // 유산소가 적은 주면 근력 끝나고 일립티컬 10분 (근력 시간에는 안 셈)
   if (cardioMin < 45 && avgSteps < 8000) { items.push({ ex: '일립티컬 머신', sets: [{ m: '10', done: false }] }); why.push('이번 주 유산소가 적어요 → 끝나고 일립티컬 10분'); }
-  return { items, why };
+  return { items, why, focus };
 }
 
+// 추천 플랜 종류 고르기 (지금 고른 것은 진하게)
+const focusBtns = cur => `<div class="focus3">${Object.entries(FOCUS).map(([k, lab]) => `<button class="btn ${cur === k ? '' : 'reco-btn'}" data-act="plan-reco" data-focus="${k}">${lab}</button>`).join('')}</div>`;
 function sessionCard() {
   const ds = todayStr(), s = G().sessions[ds], pp = !s && pastPlan();
   if (!s) {
@@ -1637,7 +1723,8 @@ function sessionCard() {
     ${P ? `<button class="card tile t-butter" style="margin:0 0 12px" data-act="plan-bring" data-date="${pp}"><div class="tk">${longDate(pp)}에 짠 플랜</div><div style="font-size:15px;font-weight:800;margin-top:4px">${P.items.slice(0, 3).map(i => esc(i.ex)).join(', ')}${P.items.length > 3 ? ` 외 ${P.items.length - 3}개` : ''} · 오늘로 가져오기 →</div></button>` : ''}
     ${G().routines.length ? `<p class="sub" style="margin:0 0 8px;font-size:13px">루틴을 고르면 운동이 한 번에 들어가요</p>
       <div class="chips">${G().routines.map(r => `<button class="chip pick" data-start="${esc(r.id)}">${esc(r.name)} · ${r.ex.length}개</button>`).join('')}</div>` : ''}
-    <button class="btn reco-btn" data-act="plan-reco">이번 주 기록으로 추천 플랜 받기</button>
+    <p class="sub" style="margin:4px 0 6px;font-size:13px">이번 주 기록으로 추천 플랜 받기</p>
+    ${focusBtns()}
     <div class="gym-end" style="margin-top:8px">
       <button class="btn ghost" data-act="plan-new">오늘 플랜 짜기</button>
       <button class="btn" data-start="">${G().routines.length ? '빈 운동으로 시작' : '헬스 시작'}</button></div>
@@ -1661,6 +1748,7 @@ function sessionCard() {
       <div class="gx-head">${figSvg(it.ex, 64)}
         <div class="gx-name"><b>${esc(it.ex)}</b>${listGroup(it.ex) ? `<span class="gx-grp">${groupOf(it.ex)}</span>` : `<button class="gx-grp" data-ex-group="${esc(it.ex)}">${groupOf(it.ex)} · 바꾸기</button>`}
           ${hint ? `<span class="gx-last">${esc(hint)}</span>` : ''}
+          ${(() => { const tp = tipsOf(it.ex); return tp ? `<details class="extip"><summary>자세 주의</summary><ul>${tp.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${tp.like ? `<span class="sub" style="font-size:11px">${esc(tp.like)} 기준</span>` : ''}</details>` : ''; })()}
           <a class="gx-yt" href="${ytUrl(it.ex)}" target="_blank" rel="noopener">자세 영상 ↗</a></div>
         ${plan && i ? `<button class="x up" data-gx-up="${i}" aria-label="${esc(it.ex)} 앞으로">↑</button>` : ''}<button class="x" data-gx-del="${i}" aria-label="${esc(it.ex)} 빼기">${X_ICON}</button></div>
       ${it.sets.map((st, j) => `<div class="gs ${st.done ? 'done' : ''}"><span class="gs-n num">${j + 1}</span>
@@ -1673,8 +1761,8 @@ function sessionCard() {
   if (plan) return `<div class="card t-dark gym-head">
     <div class="wo-head"><h3>오늘의 헬스 플랜</h3><button class="link" data-act="gym-cancel">플랜 지우기</button></div>
     <p class="sub" style="margin:2px 0 0;font-size:13px">무게·횟수는 목표로 적어 두세요. 저절로 저장돼요.</p>
-    ${s.why ? `<div class="reco-why"><b>추천 이유</b><ul>${s.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul><button class="link" data-act="plan-reco">다시 추천</button></div>`
-      : !s.items.length ? '<button class="btn reco-btn" style="margin-top:10px" data-act="plan-reco">이번 주 기록으로 추천 받기</button>' : ''}
+    ${s.why ? `<div class="reco-why"><b>추천 이유 · ${FOCUS[s.focus || 'all']}</b><ul>${s.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul><p class="sub" style="margin:8px 0 4px;font-size:12px">다시 추천</p>${focusBtns(s.focus || 'all')}</div>`
+      : !s.items.length ? `<p class="sub" style="margin:10px 0 6px;font-size:13px">이번 주 기록으로 추천 받기</p>${focusBtns()}` : ''}
     ${!s.items.length && G().routines.length ? `<div class="chips">${G().routines.map(r => `<button class="chip pick" data-plan-routine="${esc(r.id)}">${esc(r.name)} 루틴 넣기</button>`).join('')}</div>` : ''}
   </div>
   ${items}
@@ -1918,8 +2006,8 @@ function gymClick(t) {
   if (a === 'plan-reco') {
     if (s && s.start) return true;
     if (s && s.items.length && !confirm('지금 플랜을 추천 플랜으로 바꿀까요?')) return true;
-    const { items, why } = recommendPlan();
-    G().sessions[today] = { items, why, routine: '' };
+    const { items, why, focus } = recommendPlan(t.dataset.focus || (s && s.focus) || 'all');
+    G().sessions[today] = { items, why, focus, routine: '' };
     pickerOpen = false; saveSession(today, true); renderGym(); toast('추천 플랜을 넣었어요. 빼거나 더해도 돼요'); return true;
   }
   if (a === 'plan-new') { if (!s) { G().sessions[today] = { items: [] }; saveSession(today, true); } pickerOpen = true; renderGym(); setTimeout(() => scrollToEl($('#picker'), 80), 30); return true; }
